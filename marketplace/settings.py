@@ -1,15 +1,21 @@
 import os
 from pathlib import Path
 
-# 1. Base Directory Paths
+# ==========================================
+# 1. BASE DIRECTORY PATHS
+# ==========================================
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# 2. Security Settings (Development Mode)
+# ==========================================
+# 2. SECURITY SETTINGS (Development & Live Mode)
+# ==========================================
 SECRET_KEY = 'django-insecure-your-secret-key-change-this-in-production'
 DEBUG = True
-ALLOWED_HOSTS = ['*']
+ALLOWED_HOSTS = ['*']  # Allows PythonAnywhere cloud matching link paths
 
-# 3. Installed Apps Configuration
+# ==========================================
+# 3. INSTALLED APPS CONFIGURATION
+# ==========================================
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
@@ -18,16 +24,16 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     
-    # Aapka products marketplace app
+    # Aapka products marketplace application core app
     'products', 
 ]
 
-# 4. Middleware Pipeline
+# ==========================================
+# 4. MIDDLEWARE PIPELINE (WhiteNoise Integrated)
+# ==========================================
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
-    'whitenoise.middleware.WhiteNoiseMiddleware', # 👈 Yeh line SecurityMiddleware ke theek niche add karein
-    'django.contrib.sessions.middleware.SessionMiddleware',
-    'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',  # 👈 Static design crunch production protection handler
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -38,11 +44,13 @@ MIDDLEWARE = [
 
 ROOT_URLCONF = 'marketplace.urls'
 
-# 5. Templates Directory Connection (DIRS Configuration Fixed)
+# ==========================================
+# 5. TEMPLATES DIRECTORY PATH LINKING
+# ==========================================
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [os.path.join(BASE_DIR, 'templates')], # 👈 Yeh main HTML link hai
+        'DIRS': [BASE_DIR / 'templates'],  # Clean system path format
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -57,7 +65,9 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'marketplace.wsgi.application'
 
-# 6. Database (Default local SQLite for development)
+# ==========================================
+# 6. DATABASE CORE (Default Local Server Storage Engine)
+# ==========================================
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
@@ -65,7 +75,9 @@ DATABASES = {
     }
 }
 
-# 7. Password Validation
+# ==========================================
+# 7. AUTH PASSWORD VALIDATION MATRIX
+# ==========================================
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
     {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator'},
@@ -73,41 +85,53 @@ AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator'},
 ]
 
-# 8. Internationalization & Timezone
+# ==========================================
+# 8. INTERNATIONALIZATION & TIMEZONE
+# ==========================================
 LANGUAGE_CODE = 'en-us'
-TIME_ZONE = 'Asia/Kolkata' # IST time set kiya hai
+TIME_ZONE = 'Asia/Kolkata'  # Set to Indian Standard Time (IST)
 USE_I18N = True
 USE_TZ = True
 
-# 9. Default Primary Key Field Type
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-# 10. Static Design Assets Setup (CSS/JS/Images)
+# ==========================================
+# 9. STATIC & MEDIA FILE ALLOCATIONS SYSTEM (Single Configuration)
+# ==========================================
 STATIC_URL = 'static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+
 STATICFILES_DIRS = [
-    os.path.join(BASE_DIR, 'static'),
+    BASE_DIR / 'static',
 ]
 
-# 11. Media Upload Pipeline (Sellers' Project ZIP Files Storage)
+# Media uploads destination routing folder
 MEDIA_URL = '/media/'
-MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+MEDIA_ROOT = BASE_DIR / 'media'
 
-# Razorpay API Credentials (Test Mode)
-RAZORPAY_KEY_ID = 'rzp_test_your_actual_key_id'
-RAZORPAY_KEY_SECRET = 'your_actual_key_secret'
-
-# settings.py ke bilkul bottom par paste karein
-STATIC_ROOT = BASE_DIR / 'staticfiles'
+# 🔥 PRODUCTION FIX: Securely defining storage backends to prevent InvalidStorageError
 STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",  # Unlocks safe binary .ZIP/Image file upload saves
+    },
     "staticfiles": {
         "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
     },
 }
-# ✉️ AUTOMATED EMAIL SYSTEM CONFIGURATION (Gmail SMTP)
+
+# ==========================================
+# 10. THIRD-PARTY CREDENTIALS GATEWAYS (Razorpay APIs)
+# ==========================================
+RAZORPAY_KEY_ID = 'rzp_test_your_actual_key_id'
+RAZORPAY_KEY_SECRET = 'your_actual_key_secret'
+
+# ==========================================
+# 11. AUTOMATED EMAIL SYSTEM SETTING (Gmail SMTP Server)
+# ==========================================
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-EMAIL_HOST = '://gmail.com'
+EMAIL_HOST = 'smtp.gmail.com'  # Fixed routing link connection parameters
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
-EMAIL_HOST_USER = 'YOUR_BUSINESS_GMAIL@gmail.com' # 👈 Yahan apna real Gmail daalna
-EMAIL_HOST_PASSWORD = 'your_app_password_here'   # 👈 Google se App Password generate karke yahan lagega
+EMAIL_HOST_USER = 'YOUR_BUSINESS_GMAIL@gmail.com'  # 👈 Yahan apna real Gmail daalna
+EMAIL_HOST_PASSWORD = 'your_app_password_here'    # 👈 Gmail App Password key code string token here
 DEFAULT_FROM_EMAIL = 'CodeMarket Support <YOUR_BUSINESS_GMAIL@gmail.com>'
