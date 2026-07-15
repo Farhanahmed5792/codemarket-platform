@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ product.title }} - CodeMarket{% endblock %}
+
+{% block content %}
+<div class="detail-wrapper">
+    <div class="detail-container">
+        
+        <!-- Left Side: Product Details & Specs -->
+        <div class="detail-main-panel">
+            <div class="detail-header-card">
+                <span class="badge {{ product.category }}">{{ product.get_category_display }}</span>
+                <h1 class="main-title">{{ product.title }}</h1>
+                <p class="meta-info">
+                    <span>👤 Seller: <strong>{{ product.seller.username }}</strong></span> | 
+                    <span>📅 Listed: {{ product.created_at|date:"d M, Y" }}</span>
+                </p>
+            </div>
+
+            <!-- Description Body -->
+            <div class="detail-body-card">
+                <h2 class="block-sub-title">📋 Product Overview & Features</h2>
+                <div class="rich-text-content">
+                    {{ product.description|linebreaks }}
+                </div>
+            </div>
+
+            <!-- Technical Specification Table -->
+            <div class="tech-spec-grid">
+                <div class="spec-tile">
+                    <span class="spec-label">File Format</span>
+                    <span class="spec-val">Compressed .ZIP</span>
+                </div>
+                <div class="spec-tile">
+                    <span class="spec-label">License</span>
+                    <span class="spec-val">Commercial / Royal Free</span>
+                </div>
+                <div class="spec-tile">
+                    <span class="spec-label">Instant Delivery</span>
+                    <span class="spec-val" style="color: var(--secondary-neon);">Verified Online ⚡</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Side: Sticky Checkout / Action Panel -->
+        <div class="detail-sidebar-panel">
+            <div class="sticky-checkout-card">
+                <div class="price-showcase">
+                    <span class="price-lbl">Commercial License Price</span>
+                    <h2 class="main-price-tag">₹{{ product.price }}</h2>
+                    <p class="tax-note">Includes all future updates & system lifetime support</p>
+                </div>
+
+                <div class="action-buttons-stack">
+                    <!-- Main CTA Purchase Trigger -->
+                    <!-- Is line ko dhoodh kar href change kijiye -->
+                    <a href="/checkout/{{ product.id }}/" class="btn-primary-checkout">
+                   🚀 Secure Checkout
+                    </a>
+
+
+                    <!-- Live Demo (Only shows if link exists in Python DB) -->
+                    {% if product.live_demo_url %}
+                    <a href="{{ product.live_demo_url }}" target="_blank" class="btn-secondary-demo">
+                        🌐 Launch Live Preview
+                    </a>
+                    {% endif %}
+                </div>
+
+                <div class="trust-badges-footer">
+                    <p>🔒 256-Bit SSL Encrypted Transactions</p>
+                    <p>🛡️ Malware Scanned & Code Verified</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

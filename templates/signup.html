@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Account - CodeMarket{% endblock %}
+
+{% block content %}
+<div class="form-wrapper">
+    <div class="form-container-premium">
+        <div class="form-header">
+            <h2>🔑 Join the Developer Elite</h2>
+            <p>Create a secure account to buy and sell premium source codes globally.</p>
+        </div>
+        <form method="POST" class="premium-form">
+            {% csrf_token %}
+            <div class="form-field">
+                {{ form.as_p }}
+            </div>
+            <button type="submit" class="premium-submit-btn">Create Free Account 🚀</button>
+        </form>
+        <p style="text-align: center; margin-top: 20px; color: var(--text-muted);">
+            Already have an account? <a href="/login/" style="color: var(--secondary-neon); text-decoration: none; font-weight: 600;">Log In</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

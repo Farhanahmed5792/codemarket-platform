@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: codemarket-platform
+    runtime: python
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn marketplace.wsgi:application"
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.5

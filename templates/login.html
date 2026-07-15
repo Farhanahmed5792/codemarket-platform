@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+
+{% block title %}Login - CodeMarket{% endblock %}
+
+{% block content %}
+<div class="form-wrapper">
+    <div class="form-container-premium">
+        <div class="form-header">
+            <h2>⚡ Welcome Back, Chief</h2>
+            <p>Enter your credentials to unlock your marketplace dashboard.</p>
+        </div>
+        <form method="POST" class="premium-form">
+            {% csrf_token %}
+            <div class="form-field">
+                {{ form.as_p }}
+            </div>
+            <button type="submit" class="premium-submit-btn">Access Dashboard 🔒</button>
+        </form>
+        <p style="text-align: center; margin-top: 20px; color: var(--text-muted);">
+            New to CodeMarket? <a href="/signup/" style="color: var(--secondary-neon); text-decoration: none; font-weight: 600;">Sign Up Now</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

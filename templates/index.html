@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}Browse Premium Software Assets{% endblock %} <!-- 👈 Yahan par '{%' fix ho gaya hai -->
+
+{% block content %}
+<!-- Cyber Clean Animated Hero Section without Inner Search Box -->
+<section class="hero-section">
+    <h1>Buy & Sell Ready-to-Use <span>Websites & Apps</span></h1>
+    <p style="margin-bottom: 25px;">Kickstart your business instantly with verified source code, templates, and full stack projects.</p>
+    
+    <!-- Polished Category Filters Badges Panel (Replaces old rough navigation) -->
+    <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
+        <a href="/" class="badge" style="background: rgba(255,255,255,0.04); color: var(--text-main); text-decoration: none; padding: 8px 18px; border: 1px solid var(--surface-border); border-radius: 50px; font-size: 13px;">🌐 All Assets</a>
+        <a href="/?category=website" class="badge website" style="text-decoration: none; padding: 8px 18px; font-size: 13px;">🖥️ Web Templates</a>
+        <a href="/?category=app" class="badge app" style="text-decoration: none; padding: 8px 18px; font-size: 13px;">📱 Applications</a>
+        <a href="/?category=source_code" class="badge source_code" style="text-decoration: none; padding: 8px 18px; font-size: 13px;">💻 Scripts / Code</a>
+    </div>
+
+    {% if search_query %}
+        <div style="max-width: 600px; margin: 25px auto 0 auto;">
+            <p style="color: var(--secondary-neon); font-size: 14px; font-weight: 500;">
+                🔍 Active filter results for: "{{ search_query }}" | <a href="/" style="color: #ff4b4b; text-decoration: none; margin-left: 5px;">Clear Search</a>
+            </p>
+        </div>
+    {% endif %}
+</section>
+
+<!-- Product Grid Content -->
+<section class="marketplace-container">
+    <h2 class="section-title">Latest Digital Drops</h2>
+    
+    <div class="product-grid">
+        {% for product in products %}
+        <div class="product-card">
+            
+            {% if product.product_thumbnail %}
+            <div style="width: 100%; height: 160px; overflow: hidden; border-radius: 12px; margin-bottom: 15px; border: 1px solid var(--surface-border);">
+                <img src="{{ product.product_thumbnail.url }}" alt="Preview" style="width: 100%; height: 100%; object-fit: cover;">
+            </div>
+            {% endif %}
+            
+            <span class="badge {{ product.category }}">{{ product.get_category_display }}</span>
+            <h3 class="product-title">{{ product.title }}</h3>
+            <p class="product-desc">{{ product.description|truncatewords:12 }}</p>
+            
+            <div class="product-footer">
+                <span class="product-price">₹{{ product.price }}</span>
+                <a href="/product/{{ product.id }}/" class="btn-view">View Details →</a>
+            </div>
+        </div>
+        {% empty %}
+        <div class="no-products" style="text-align: center; padding: 50px 20px; background: var(--surface); border-radius: 20px; border: 1px dashed var(--surface-border); grid-column: 1 / -1;">
+            <p style="color: var(--text-muted); margin-bottom: 20px; font-size: 16px;">No specific products matches listed under this search parameter query.</p>
+            <a href="/upload/" class="btn-sell-nav" style="text-decoration: none; display: inline-block;">Be the First to Upload</a>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %}Seller Studio - CodeMarket{% endblock %}
+
+{% block content %}
+<div class="marketplace-container" style="margin-top: 40px;">
+    
+    <div style="margin-bottom: 40px;">
+        <h1 style="font-size: 32px; font-weight: 900;">💼 Vendor Analytics Studio</h1>
+        <p style="color: var(--text-muted);">Real-time tracking of your digital products, sales volume, and verified platform payouts.</p>
+    </div>
+
+    <!-- 📊 ANALYTIC STATS TILES MATRIX -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 25px; margin-bottom: 5px;">
+        
+        <div style="background: var(--surface); border: 1px solid var(--surface-border); padding: 30px; border-radius: 20px;">
+            <span style="font-size: 13px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Gross Volume sold</span>
+            <h2 style="font-size: 32px; font-weight: 800; margin-top: 10px; color: var(--text-main);">₹{{ gross_revenue }}</h2>
+        </div>
+
+        <div style="background: var(--surface); border: 1px solid var(--surface-border); padding: 30px; border-radius: 20px; border-left: 4px solid #ff4b4b;">
+            <span style="font-size: 13px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Platform Fee Deducted (20%)</span>
+            <h2 style="font-size: 32px; font-weight: 800; margin-top: 10px; color: #ff4b4b;">₹{{ platform_cut }}</h2>
+        </div>
+
+        <div style="background: var(--surface); border: 1px solid var(--surface-border); padding: 30px; border-radius: 20px; border-left: 4px solid var(--glow-green);">
+            <span style="font-size: 13px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Net Earnings (Your 80% Payout)</span>
+            <h2 style="font-size: 32px; font-weight: 800; margin-top: 10px; color: var(--glow-green); text-shadow: 0 0 15px rgba(16, 185, 129, 0.2);">₹{{ net_earnings }}</h2>
+        </div>
+
+        <div style="background: var(--surface); border: 1px solid var(--surface-border); padding: 30px; border-radius: 20px;">
+            <span style="font-size: 13px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Successful Downloads Count</span>
+            <h2 style="font-size: 32px; font-weight: 800; margin-top: 10px; color: var(--secondary-neon);">{{ total_sales_count }} Sales</h2>
+        </div>
+
+    </div>
+
+    <!-- 📜 DETAILED SALES TRANSACTION STATEMENT LOG -->
+    <div style="margin-top: 50px; background: var(--surface); border: 1px solid var(--surface-border); border-radius: 24px; padding: 35px;">
+        <h3 style="font-size: 22px; font-weight: 700; margin-bottom: 25px;">🧾 Detailed Orders Statement</h3>
+        
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 15px;">
+                <thead>
+                    <tr style="border-bottom: 1px solid var(--surface-border); color: var(--text-muted);">
+                        <th style="padding: 15px 10px;">Asset Title</th>
+                        <th style="padding: 15px 10px;">Buyer ID</th>
+                        <th style="padding: 15px 10px;">Invoice Total</th>
+                        <th style="padding: 15px 10px; color: #ff4b4b;">20% Admin Cut</th>
+                        <th style="padding: 15px 10px; color: var(--glow-green);">Your 80% Take</th>
+                        <th style="padding: 15px 10px;">Timestamp</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sale in sales %}
+                    <tr style="border-bottom: 1px solid rgba(255,255,255,0.03); transition: background 0.2s;">
+                        <td style="padding: 18px 10px; font-weight: 600;">{{ sale.product.title }}</td>
+                        <td style="padding: 18px 10px; color: var(--text-muted);">{{ sale.buyer_name }}</td>
+                        <td style="padding: 18px 10px;">₹{{ sale.total_amount }}</td>
+                        <td style="padding: 18px 10px; color: #ff4b4b;">-₹{{ sale.admin_commission }}</td>
+                        <td style="padding: 18px 10px; color: var(--glow-green); font-weight: 600;">+₹{{ sale.seller_earning }}</td>
+                        <td style="padding: 18px 10px; font-size: 13px; color: var(--text-muted);">{{ sale.created_at|date:"d M Y, h:i A" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" style="padding: 40px; text-align: center; color: var(--text-muted);">
+                            No products sold yet. Try list optimized coding items to gain transactions!
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

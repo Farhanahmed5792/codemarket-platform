@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}CodeMarket - Premium Asset Store{% endblock %}</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link href="https://googleapis.com" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Minimal Header / Navbar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            
+            <!-- 🏢 LOGO STACK WITHOUT ROCKET -->
+            <a href="/" class="logo-stack">
+                <span class="top-line">Code</span>
+                <span class="bottom-line">Market</span>
+            </a>
+            
+            <!-- 🔍 CLEAN INTEGRATED SEARCH BAR -->
+            <form method="GET" action="/" class="nav-search-form">
+                <input type="text" name="search" placeholder="Search premium websites, android apps, scripts..." value="{{ search_query|default:'' }}">
+                <button type="submit" class="nav-search-btn">Search</button>
+            </form>
+            
+            <!-- RIGHT ACTIONS: FLOATING ACCOUNT ACCORDIAN BUTTON -->
+            <div class="profile-dropdown-container">
+                <button class="profile-trigger-btn" onclick="toggleDropdownMenu()">
+                    👤 {% if user.is_authenticated %}{{ user.username }}{% else %}Account{% endif %} ▾
+                </button>
+                
+                <!-- 🔥 FLOATING DROP-DOWN CONTENT CABINET (Completely hidden unless triggered) -->
+                <div class="dropdown-floating-menu" id="floatingProfileMenu">
+                    {% if user.is_authenticated %}
+                        <div class="user-info-title">Logged as: <span>{{ user.username }}</span></div>
+                        <a href="/">🌐 Browse Market</a>
+                        <a href="/my-purchases/">📥 My Vault</a>
+                        <a href="/dashboard/">📊 My Dashboard</a>
+                        <a href="/upload/">🚀 Sell Code</a>
+                        <a href="/logout/" style="color: #ff4b4b; border-top: 1px solid var(--surface-border); margin-top: 5px; padding-top: 10px; border-radius: 0;">🔒 Logout</a>
+                    {% else %}
+                        <div class="user-info-title">Welcome Guest</div>
+                        <a href="/login/">🔑 Account Login</a>
+                        <a href="/signup/" style="color: var(--secondary-neon);">⚡ Create Account</a>
+                    {% endif %}
+                </div>
+            </div>
+
+        </div>
+    </nav>
+
+    <!-- Main Content Frame Wrapper -->
+    <main class="main-content">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <!-- Clean Universal Footer -->
+    <footer class="footer">
+        <p>&copy; 2026 CodeMarket. Premium UI Engine.</p>
+    </footer>
+
+    <!-- ⚡ LIGHTNING SIMPLE JAVASCRIPT DROPDOWN TOGGLER -->
+    <script>
+        function toggleDropdownMenu() {
+            const menu = document.getElementById('floatingProfileMenu');
+            menu.classList.toggle('show');
+        }
+
+        // Auto close floating menu box if user clicks outside of it
+        document.addEventListener('click', function(event) {
+            const container = document.querySelector('.profile-dropdown-container');
+            const menu = document.getElementById('floatingProfileMenu');
+            if (!container.contains(event.target)) {
+                menu.classList.remove('show');
+            }
+        });
+    </script>
+
+</body>
+</html>

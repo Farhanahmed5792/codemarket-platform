@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}My Vault - CodeMarket{% endblock %}
+
+{% block content %}
+<div class="marketplace-container" style="margin-top: 50px;">
+    
+    <div style="margin-bottom: 40px; border-left: 4px solid var(--secondary-neon); padding-left: 15px;">
+        <h1 style="font-size: 32px; font-weight: 900;">📥 My Secure Software Vault</h1>
+        <p style="color: var(--text-muted);">Access and instantly re-download the source codes and distribution files of your purchased software solutions.</p>
+    </div>
+
+    <!-- PURCHASES DISPLAY LOG MATRIX -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 30px;">
+        {% for record in purchased_records %}
+            {% if record.product %}
+            <div style="background: var(--surface); border: 1px solid var(--surface-border); border-radius: 20px; padding: 30px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 10px 20px rgba(0,0,0,0.2);">
+                <div>
+                    <span class="badge {{ record.product.category }}" style="margin-bottom: 15px; display: inline-block;">{{ record.product.get_category_display }}</span>
+                    <h3 style="font-size: 20px; font-weight: 700; color: var(--text-main); margin-bottom: 10px; line-height: 1.3;">{{ record.product.title }}</h3>
+                    <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">Acquired on: {{ record.created_at|date:"d M Y" }}</p>
+                </div>
+                
+                <div style="border-top: 1px solid var(--surface-border); padding-top: 20px; display: flex; flex-direction: column; gap: 12px;">
+                    <!-- Direct secure link tracking file source zip from django admin media tree file folder storage -->
+                    <a href="{{ record.product.source_code_zip.url }}" download class="btn-sell" style="text-align: center; text-decoration: none; padding: 12px; font-size: 14px; box-shadow: 0 5px 15px rgba(6, 182, 212, 0.25);">
+                        📥 Download Code Archive (.ZIP)
+                    </a>
+                    <a href="/product/{{ record.product.id }}/" style="text-align: center; color: var(--text-muted); font-size: 13px; text-decoration: none; font-weight: 500;">View Store Invoice Sheet</a>
+                </div>
+            </div>
+            {% else %}
+            <!-- Fallback boundary tracking structure if seller unlist configuration -->
+            <div style="background: var(--surface); border: 1px solid var(--surface-border); border-radius: 20px; padding: 30px; opacity: 0.6;">
+                <h3 style="font-size: 18px; color: #ff4b4b; margin-bottom: 10px;">⚠️ Product Archived</h3>
+                <p style="font-size: 14px; color: var(--text-muted);">This asset package file was unlisted or modified permanently by the publisher creator vendor entity link.</p>
+            </div>
+            {% endif %}
+        {% empty %}
+        <div style="grid-column: 1 / -1; text-align: center; padding: 60px; background: var(--surface); border-radius: 24px; border: 1px solid var(--surface-border);">
+            <p style="color: var(--text-muted); margin-bottom: 25px; font-size: 16px;">You haven't initialized or bought any source files template products items yet.</p>
+            <a href="/" class="btn-sell" style="text-decoration: none; padding: 12px 30px; display: inline-block;">Explore Premium Products Storefront</a>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+{% endblock %}
