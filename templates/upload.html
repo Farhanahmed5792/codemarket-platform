@@ -5,10 +5,10 @@
 {% block content %}
 <div class="form-wrapper">
     <div class="form-container-premium">
-        <!-- Form Header Text -->
-        <div class="form-header">
-            <h2>🚀 List Your Digital Asset</h2>
-            <p>Upload your software source code, website templates, or mobile apps to start earning global revenue.</p>
+        <!-- Form Header Text (Cleaned from saste emojis) -->
+        <div class="form-header" style="margin-bottom: 30px; text-align: center;">
+            <h2 style="font-size: 24px; font-weight: 800; color: var(--text-main); margin-bottom: 8px;">List Your Digital Asset</h2>
+            <p style="color: var(--text-muted); font-size: 14px;">Upload your software source code, website templates, or mobile apps to start earning global revenue.</p>
         </div>
         
         <!-- Premium Form Formats (enctype handles file uploads safely) -->
@@ -16,110 +16,92 @@
             {% csrf_token %}
             
             <!-- 1. Product Title -->
-            <div class="input-group">
-                <label for="id_title">📌 Project Title</label>
+            <div class="input-group" style="margin-bottom: 20px;">
+                <label for="id_title" style="display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; color: var(--text-main);">Project Title</label>
                 <input type="text" name="title" id="id_title" maxlength="200" required placeholder="e.g., Full E-Commerce React Website Template">
-                <small class="field-help">Write a catchy, descriptive title for your asset.</small>
+                <small class="field-help" style="color: var(--text-muted); font-size: 12px; display: block; margin-top: 4px;">Write a catchy, descriptive title for your asset.</small>
             </div>
 
             <!-- 2. Product Category Dropdown -->
-            <div class="input-group">
-                <label for="id_category">📁 Category Type</label>
-                <select name="category" id="id_category" required>
+            <div class="input-group" style="margin-bottom: 20px;">
+                <label for="id_category" style="display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; color: var(--text-main);">Category Type</label>
+                <select name="category" id="id_category" required style="width: 100%; padding: 14px; background: #0b111e; border: 1px solid var(--surface-border); color: #fff; border-radius: 12px;">
                     <option value="" disabled selected>-- Select Asset Category --</option>
-                    <option value="website">🌐 Web Template / Website</option>
-                    <option value="app">📱 Mobile Application (Android/iOS)</option>
-                    <option value="source_code">💻 Pure Source Code / Scripts</option>
+                    <option value="website">Web Template / Website</option>
+                    <option value="app">Mobile Application (Android/iOS)</option>
+                    <option value="source_code">Pure Source Code / Scripts</option>
                 </select>
             </div>
 
-           <!-- 3. Dynamic Price Layout -->
-<div class="input-group">
-    <label for="id_price">💰 Selling Price (INR)</label>
-    <div class="price-input-wrapper">
-        <span class="currency-prefix">₹</span>
-        <input type="number" name="price" id="id_price" step="0.01" required placeholder="0.00" oninput="calculatePlatformCut(this.value)">
-    </div>
-    
-    <!-- 🔥 TUFANI LIVE PRICING NOTICE -->
-    <div id="commission-alert-box" style="margin-top: 12px; background: rgba(99, 102, 241, 0.1); border-left: 4px solid var(--primary-neon); padding: 12px; border-radius: 8px; font-size: 14px;">
-        📢 <strong>Platform Fee Notice:</strong> CodeMarket takes a <strong>20% flat commission</strong> per transaction. 
-        <div style="margin-top: 5px; color: var(--text-muted);">
-            Your Estimated Payout: <span id="seller-share-calc" style="color: var(--glow-green); font-weight: 700;">₹0.00</span> 
-            (Admin Cut: <span id="admin-cut-calc" style="color: #ff4b4b;">₹0.00</span>)
-        </div>
-    </div>
-</div>
-
-<!-- Simple Live Javascript Calculator -->
-<script>
-function calculatePlatformCut(val) {
-    let price = parseFloat(val) || 0;
-    let adminCut = (price * 0.20).toFixed(2);
-    let sellerShare = (price - adminCut).toFixed(2);
-    
-    document.getElementById('admin-cut-calc').innerText = "₹" + adminCut;
-    document.getElementById('seller-share-calc').innerText = "₹" + sellerShare;
-}
-</script>
-
-
-<!-- Simple Live Javascript Calculator -->
-<script>
-function calculatePlatformCut(val) {
-    let price = parseFloat(val) || 0;
-    let adminCut = (price * 0.20).toFixed(2);
-    let sellerShare = (price - adminCut).toFixed(2);
-    
-    document.getElementById('admin-cut-calc').innerText = "₹" + adminCut;
-    document.getElementById('seller-share-calc').innerText = "₹" + sellerShare;
-}
-</script>
-
+            <!-- 3. Dynamic Price Layout -->
+            <div class="input-group" style="margin-bottom: 20px;">
+                <label for="id_price" style="display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; color: var(--text-main);">Selling Price (INR)</label>
+                <div class="price-input-wrapper" style="position: relative; display: flex; align-items: center;">
+                    <span class="currency-prefix" style="position: absolute; left: 15px; color: var(--text-muted); font-weight: 600;">₹</span>
+                    <input type="number" name="price" id="id_price" step="0.01" required placeholder="0.00" oninput="calculatePlatformCut(this.value)" style="padding-left: 35px !important;">
+                </div>
+                
+                <!-- 🔥 TUFANI LIVE PRICING NOTICE -->
+                <div id="commission-alert-box" style="margin-top: 12px; background: rgba(99, 102, 241, 0.08); border-left: 4px solid var(--secondary-neon); padding: 12px; border-radius: 8px; font-size: 14px;">
+                    <strong>Platform Fee Notice:</strong> CodeMarket takes a 20% flat commission per transaction. 
+                    <div style="margin-top: 5px; color: var(--text-muted); font-size: 13px;">
+                        Your Estimated Payout: <span id="seller-share-calc" style="color: var(--glow-green); font-weight: 700;">₹0.00</span> 
+                        (Admin Cut: <span id="admin-cut-calc" style="color: #ff4b4b;">₹0.00</span>)
+                    </div>
+                </div>
+            </div>
 
             <!-- 4. Project Description TextArea -->
-            <div class="input-group">
-                <label for="id_description">📝 Full Description & Features</label>
-                <textarea name="description" id="id_description" rows="5" required placeholder="Detail the technology stack used, setup instructions, and primary features of your code..."></textarea>
+            <div class="input-group" style="margin-bottom: 20px;">
+                <label for="id_description" style="display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; color: var(--text-main);">Full Description & Features</label>
+                <textarea name="description" id="id_description" rows="5" required placeholder="Detail the technology stack used, setup instructions, and primary features of your code..." style="resize: none;"></textarea>
             </div>
 
             <!-- 5. Live Demo Link -->
-            <div class="input-group">
-                <label for="id_live_demo_url">🔗 Live Demo URL (Optional)</label>
+            <div class="input-group" style="margin-bottom: 20px;">
+                <label for="id_live_demo_url" style="display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; color: var(--text-main);">Live Demo URL (Optional)</label>
                 <input type="url" name="live_demo_url" id="id_live_demo_url" placeholder="https://example.com">
-                <small class="field-help">Highly recommended! Products with live previews get 3x higher sales.</small>
+                <small class="field-help" style="color: var(--text-muted); font-size: 12px; display: block; margin-top: 4px;">Highly recommended! Products with live previews get 3x higher sales.</small>
             </div>
-            <!-- 5.5. New Dynamic Image Screenshot Block -->
-            <div class="input-group" style="margin-top: 15px;">
-                <label>🖼️ Project Banner / Screenshot Image</label>
-                <div class="custom-file-dropzone" style="padding: 25px 20px;">
-                    <input type="file" name="product_thumbnail" id="id_product_thumbnail" accept="image/*">
+
+            <!-- 5.5. New Dynamic Image Screenshot Block (Cleaned UI) -->
+            <div class="input-group" style="margin-top: 15px; margin-bottom: 20px;">
+                <label style="display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; color: var(--text-main);">Project Banner / Screenshot Image</label>
+                <div class="custom-file-dropzone" style="padding: 25px 20px; border-radius: 12px; border: 2px dashed var(--surface-border); background: #0b111e; text-align: center; position: relative;">
+                    <input type="file" name="product_thumbnail" id="id_product_thumbnail" accept="image/*" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer;">
                     <div class="dropzone-ui">
-                        <div class="dropzone-icon">🖼️</div>
-                        <span class="dropzone-text">Upload crisp cover preview graphic</span>
-                    </div>
-                </div>
-            </div>
-            
-
-
-
-            <!-- 6. File Upload Dropzone (ZIP File) -->
-            <div class="input-group">
-                <label>📦 Upload Source Code (ZIP Format)</label>
-                <div class="custom-file-dropzone">
-                    <input type="file" name="source_code_zip" id="id_source_code_zip" accept=".zip" required>
-                    <div class="dropzone-ui">
-                        <div class="dropzone-icon">📥</div>
-                        <span class="dropzone-text">Click to browse or drag your file here</span>
-                        <span class="dropzone-subtext">Only compressed .ZIP files are permitted</span>
+                        <span class="dropzone-text" style="font-size: 14px; color: var(--text-muted); display: block;">Upload crisp cover preview graphic</span>
                     </div>
                 </div>
             </div>
 
-            <!-- Submit Buttons -->
-            <button type="submit" class="premium-submit-btn">Publish Project Live 🚀</button>
+            <!-- 6. File Upload Dropzone (ZIP File - Cleaned UI) -->
+            <div class="input-group" style="margin-bottom: 30px;">
+                <label style="display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; color: var(--text-main);">Upload Source Code (ZIP Format)</label>
+                <div class="custom-file-dropzone" style="padding: 25px 20px; border-radius: 12px; border: 2px dashed var(--surface-border); background: #0b111e; text-align: center; position: relative;">
+                    <input type="file" name="source_code_zip" id="id_source_code_zip" accept=".zip" required style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer;">
+                    <div class="dropzone-ui">
+                        <span class="dropzone-text" style="font-size: 14px; color: var(--text-muted); display: block; margin-bottom: 4px;">Click to browse or drag your file here</span>
+                        <span class="dropzone-subtext" style="font-size: 12px; color: var(--text-muted); opacity: 0.7;">Only compressed .ZIP files are permitted</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Submit Buttons (Premium Neon Border Protected) -->
+            <button type="submit" class="premium-submit-btn" style="cursor: pointer;">Publish Project Live</button>
         </form>
     </div>
 </div>
+
+<!-- Clean Single Live Pricing Script -->
+<script>
+function calculatePlatformCut(val) {
+    let price = parseFloat(val) || 0;
+    let adminCut = (price * 0.20).toFixed(2);
+    let sellerShare = (price - adminCut).toFixed(2);
+    
+    document.getElementById('admin-cut-calc').innerText = "₹" + adminCut;
+    document.getElementById('seller-share-calc').innerText = "₹" + sellerShare;
+}
+</script>
 {% endblock %}

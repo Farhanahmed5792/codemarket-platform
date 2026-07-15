@@ -79,8 +79,10 @@ def product_detail(request, pk):
 # 4. PRODUCT UPLOAD VIEW
 # ==========================================
 # views.py ke andar upload_product ko isse badal dijiye
+# views.py ke andar upload_product ko is system se replace karein
 def upload_product(request):
     if request.method == 'POST':
+        # request.POST aur request.FILES dono parameters mandatory hain media ke liye
         form = ProductUploadForm(request.POST, request.FILES)
         if form.is_valid():
             product = form.save(commit=False)
@@ -90,10 +92,18 @@ def upload_product(request):
                 from django.contrib.auth.models import User
                 product.seller = User.objects.first()
             product.save()
-            return render(request, 'upload_success.html') # 👈 Replaced redirect with clear success screen
+            return render(request, 'upload_success.html')
+        else:
+            # 🔥 THE LIVE LOGGER: Agar form valid nahi hai, toh yeh errors ko terminal pe print kar dega!
+            print("--- UPLOAD FORM ERRORS LOG START ---")
+            print(form.errors)
+            print("--- UPLOAD FORM ERRORS LOG END ---")
+            # Errors ko frontend par user ko dikhane ke liye messages system
+            messages.error(request, "Failed to upload. Please check form validation constraints.")
     else:
         form = ProductUploadForm()
     return render(request, 'upload.html', {'form': form})
+
 
 # ==========================================
 # 5. INITIATE RAZORPAY PAYMENT WINDOW
