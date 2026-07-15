@@ -76,4 +76,49 @@
 
     </div>
 </div>
+<!-- ⭐ VERIFIED CUSTOMER REVIEWS MATRIX PANEL -->
+<div class="detail-body-card" style="margin-top: 30px; background: var(--surface); border: 1px solid var(--surface-border); padding: 40px; border-radius: 24px;">
+    <h2 class="block-sub-title" style="font-size: 22px; font-weight: 700; margin-bottom: 20px; color: var(--text-main);">💬 Customer Reviews & Feedback</h2>
+    
+    <!-- If verified buyer logged in, show review form -->
+    {% if can_review %}
+        <form method="POST" style="margin-bottom: 30px; background: #0b111e; padding: 20px; border-radius: 12px; border: 1px solid var(--surface-border);">
+            {% csrf_token %}
+            <h4 style="margin-bottom: 12px; font-size: 15px; color: var(--secondary-neon);">Leave a Verified Review</h4>
+            <div style="margin-bottom: 12px;">
+                <label style="font-size: 13px; color: var(--text-muted); display:block; margin-bottom: 5px;">Select Rating Stars:</label>
+                <select name="rating" required style="background:#131926; border:1px solid var(--surface-border); padding: 8px; color:#fff; border-radius:6px; width: 100px;">
+                    <option value="5">⭐⭐⭐⭐⭐</option>
+                    <option value="4">⭐⭐⭐⭐</option>
+                    <option value="3">⭐⭐⭐</option>
+                    <option value="2">⭐⭐</option>
+                    <option value="1">⭐</option>
+                </select>
+            </div>
+            <div style="margin-bottom: 15px;">
+                <textarea name="comment" placeholder="Write your setup feedback, feature ratings..." required style="width:100%; background:#131926; border:1px solid var(--surface-border); padding:12px; color:#fff; border-radius:8px; rows: 3; font-size:14px; resize: none;"></textarea>
+            </div>
+            <button type="submit" class="btn-sell" style="padding: 8px 20px; font-size:13px; box-shadow:none; cursor: pointer;">Submit Review</button>
+        </form>
+    {% endif %}
+
+    <!-- Reviews Listing Iterator -->
+    <div style="display: flex; flex-direction: column; gap: 15px;">
+        {% for r in reviews %}
+            <div style="background: rgba(255,255,255,0.01); border: 1px solid var(--surface-border); padding: 20px; border-radius: 14px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <span style="font-weight: 600; color: var(--secondary-neon); font-size: 14px;">👤 {{ r.user.username }} <span style="background:rgba(16, 185, 129, 0.1); color:var(--glow-green); font-size:10px; padding:2px 8px; border-radius:50px; margin-left: 8px;">Verified Buyer</span></span>
+                    <span style="color: #fde047; font-size:14px;">
+                        {% if r.rating == 5 %}⭐⭐⭐⭐⭐{% elif r.rating == 4 %}⭐⭐⭐⭐{% elif r.rating == 3 %}⭐⭐⭐{% elif r.rating == 2 %}⭐⭐{% else %}⭐{% endif %}
+                    </span>
+                </div>
+                <p style="color: #cbd5e1; font-size: 14px; line-height: 1.5;">{{ r.comment }}</p>
+                <span style="font-size:11px; color:var(--text-muted); display:block; margin-top:8px;">Posted on: {{ r.created_at|date:"d M Y" }}</span>
+            </div>
+        {% empty %}
+            <p style="color: var(--text-muted); font-size: 14px; text-align: center; padding: 20px;">No developer reviews posted yet for this package structure.</p>
+        {% endfor %}
+    </div>
+</div>
+
 {% endblock %}

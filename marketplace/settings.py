@@ -103,3 +103,11 @@ STORAGES = {
         "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
     },
 }
+# ✉️ AUTOMATED EMAIL SYSTEM CONFIGURATION (Gmail SMTP)
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = '://gmail.com'
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+EMAIL_HOST_USER = 'YOUR_BUSINESS_GMAIL@gmail.com' # 👈 Yahan apna real Gmail daalna
+EMAIL_HOST_PASSWORD = 'your_app_password_here'   # 👈 Google se App Password generate karke yahan lagega
+DEFAULT_FROM_EMAIL = 'CodeMarket Support <YOUR_BUSINESS_GMAIL@gmail.com>'

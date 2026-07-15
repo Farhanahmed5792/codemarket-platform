@@ -1,57 +1,82 @@
+import os
+import uuid
+from decimal import Decimal
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import login, authenticate, logout
 from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from django.contrib import messages
-from django.db.models import Sum
+from django.db.models import Sum, Q
 from django.views.decorators.csrf import csrf_exempt
-from django.http import HttpResponseBadRequest
+from django.http import HttpResponseBadRequest, Http404, HttpResponse
 from django.conf import settings
-from decimal import Decimal
 import razorpay
 
-from .models import DigitalProduct, Transaction
+# Core Models and Forms Imports
+from .models import DigitalProduct, Transaction, ProductReview
 from .forms import ProductUploadForm
 
-# 🚀 Initialize the official Razorpay SDK Client dynamically using settings variables
+# 🚀 Initialize Razorpay Client Dynamically
 razorpay_client = razorpay.Client(auth=(settings.RAZORPAY_KEY_ID, settings.RAZORPAY_KEY_SECRET))
 
 # ==========================================
-# 1. HOMEPAGE VIEW
-# ==========================================
-from django.db.models import Q # Multi-field database matching parameters optimization ke liye
-
 # 1. UPGRADED SEARCHABLE HOMEPAGE VIEW
+# ==========================================
 def homepage(request):
     query = request.GET.get('search')
+    cat_filter = request.GET.get('category')
+    
+    # Sirf wahi products dikhenge jo admin se approved hain
     products = DigitalProduct.objects.filter(is_approved=True).order_by('-created_at')
     
-    # Agar user ne search bar mein kuch type kiya hai
     if query:
         products = products.filter(
             Q(title__icontains=query) | 
-            Q(description__icontains=query) |
-            Q(category__icontains=query)
+            Q(description__icontains=query)
         )
+        
+    if cat_filter:
+        products = products.filter(category=cat_filter)
         
     return render(request, 'index.html', {'products': products, 'search_query': query})
 
+# ==========================================
 # 2. BRAND NEW BUYER PURCHASES CABINET VIEW
+# ==========================================
 @login_required
 def my_purchases(request):
-    # Logged-in user ne jo bhi transactions ki hain unka log fetch karna
     purchased_records = Transaction.objects.filter(buyer_name=request.user.username).order_by('-created_at')
     return render(request, 'my_purchases.html', {'purchased_records': purchased_records})
 
 # ==========================================
-# 2. PRODUCT DETAIL VIEW
+# 3. UPGRADED PRODUCT DETAIL VIEW (With Star Reviews Logic)
 # ==========================================
 def product_detail(request, pk):
     product = get_object_or_404(DigitalProduct, pk=pk)
-    return render(request, 'detail.html', {'product': product})
+    reviews = product.reviews.all().order_by('-created_at')
+    
+    # Check karein ki kya logged-in user ne sach mein isse khareeda hai
+    can_review = False
+    if request.user.is_authenticated:
+        can_review = Transaction.objects.filter(buyer_name=request.user.username, product=product).exists()
+
+    # Handle Review Post Submission
+    if request.method == 'POST' and request.user.is_authenticated and can_review:
+        rating_val = request.POST.get('rating')
+        comment_val = request.POST.get('comment')
+        if rating_val and comment_val:
+            ProductReview.objects.create(
+                product=product,
+                user=request.user,
+                rating=int(rating_val),
+                comment=comment_val
+            )
+            return redirect('product_detail', pk=product.id)
+
+    return render(request, 'detail.html', {'product': product, 'reviews': reviews, 'can_review': can_review})
 
 # ==========================================
-# 3. PRODUCT UPLOAD VIEW
+# 4. PRODUCT UPLOAD VIEW
 # ==========================================
 def upload_product(request):
     if request.method == 'POST':
@@ -70,21 +95,17 @@ def upload_product(request):
     return render(request, 'upload.html', {'form': form})
 
 # ==========================================
-# 4. INITIATE RAZORPAY PAYMENT WINDOW
+# 5. INITIATE RAZORPAY PAYMENT WINDOW
 # ==========================================
 def initiate_payment(request, pk):
     product = get_object_or_404(DigitalProduct, pk=pk)
-    
-    # Razorpay expects amounts in minimum denominations (Paise = INR * 100)
     amount_in_paise = int(product.price * 100)
     
-    # Pack parameters inside context mapping note dictionaries
     notes = {
         'product_id': product.id, 
         'buyer': request.user.username if request.user.is_authenticated else 'Guest Buyer'
     }
     
-    # Request an official unique order identifier structure from Razorpay servers
     razorpay_order = razorpay_client.order.create({
         'amount': amount_in_paise,
         'currency': 'INR',
@@ -101,7 +122,7 @@ def initiate_payment(request, pk):
     return render(request, 'checkout.html', context)
 
 # ==========================================
-# 5. SECURE SIGNATURE VERIFICATION & 20% COMMISSION LOGIC
+# 6. SECURE SIGNATURE VERIFICATION, 20% CUT & AUTO-EMAIL INVOICE
 # ==========================================
 @csrf_exempt
 def payment_success(request):
@@ -117,24 +138,24 @@ def payment_success(request):
         }
         
         try:
-            # 1. Authentic cryptographical server signature check validation
+            # 1. Signature check verify
             razorpay_client.utility.verify_payment_signature(params_dict)
             
-            # 2. Extract metadata references from order notes array
+            # 2. Fetch order metadata details
             order_details = razorpay_client.order.fetch(order_id)
             product_id = order_details['notes']['product_id']
             buyer_username = order_details['notes']['buyer']
             
             product = DigitalProduct.objects.get(id=product_id)
             
-            # 3. 🔥 PLATFORM CUT MATHEMATICS SYSTEM (Your 20% Fee calculation)
+            # 3. 🔥 20% COMMISSION MATHEMATICS
             total_price = Decimal(str(product.price))
             commission_rate = Decimal('0.20')
             
             my_commission = total_price * commission_rate
             seller_share = total_price - my_commission
             
-            # 4. Save historical logs within database architecture 
+            # 4. Save transaction inside database logs
             Transaction.objects.create(
                 product=product,
                 buyer_name=buyer_username,
@@ -144,6 +165,15 @@ def payment_success(request):
                 seller_earning=seller_share,
                 razorpay_payment_id=payment_id
             )
+            
+            # 5. ✉️ TRIGGER AUTOMATED EMAIL INVOICE TO BUYER
+            if request.user.is_authenticated and request.user.email:
+                try:
+                    subject = f"Your Source Code Order is Ready! 📦 - {product.title}"
+                    message = f"Hello {request.user.username},\n\nThank you for purchasing on CodeMarket! Your payment of ₹{product.price} was successful.\n\nYour reference ID is: {payment_id}\n\nYou can instantly download your source code zip file from your 'My Vault' dashboard on the website.\n\nBest regards,\nCodeMarket Team Engine"
+                    send_mail(subject, message, settings.EMAIL_HOST_USER, [request.user.email], fail_silently=True)
+                except Exception as email_err:
+                    print("Email automation script notice:", email_err)
             
             context = {
                 'status': 'success', 
@@ -161,7 +191,31 @@ def payment_success(request):
     return HttpResponseBadRequest()
 
 # ==========================================
-# 6. SELLER ANALYTICS Dashboard
+# 7. THE SECURE ULTRA CONTROLLED DOWNLOAD CONTROLLER
+# ==========================================
+def download_secure_file(request, token):
+    product = get_object_or_404(DigitalProduct, secure_token=token)
+    
+    if not request.user.is_authenticated:
+        return HttpResponse("🔒 Access Denied: Please Login to download files.", status=403)
+        
+    has_purchased = Transaction.objects.filter(buyer_name=request.user.username, product=product).exists()
+    is_authorized = has_purchased or (product.seller == request.user) or request.user.is_superuser
+    
+    if not is_authorized:
+        return HttpResponse("⚠️ Access Denied: Valid purchase invoice reference not found.", status=403)
+        
+    file_path = product.source_code_zip.path
+    if os.path.exists(file_path):
+        with open(file_path, 'rb') as fh:
+            response = HttpResponse(fh.read(), content_type="application/zip")
+            response['Content-Disposition'] = f'attachment; filename={os.path.basename(file_path)}'
+            return response
+            
+    raise Http404("Requested source code package not found on server storage.")
+
+# ==========================================
+# 8. SELLER ANALYTICS DASHBOARD
 # ==========================================
 @login_required
 def seller_dashboard(request):
@@ -184,7 +238,7 @@ def seller_dashboard(request):
     return render(request, 'dashboard.html', context)
 
 # ==========================================
-# 7. USER ACCESS MANAGEMENT (Sign Up, Log In, Log Out)
+# 9. USER ACCESS MANAGEMENT (Sign Up, Log In, Log Out)
 # ==========================================
 def signup_view(request):
     if request.method == 'POST':
