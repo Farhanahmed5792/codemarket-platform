@@ -78,6 +78,7 @@ def product_detail(request, pk):
 # ==========================================
 # 4. PRODUCT UPLOAD VIEW
 # ==========================================
+# views.py ke andar upload_product ko isse badal dijiye
 def upload_product(request):
     if request.method == 'POST':
         form = ProductUploadForm(request.POST, request.FILES)
@@ -89,7 +90,7 @@ def upload_product(request):
                 from django.contrib.auth.models import User
                 product.seller = User.objects.first()
             product.save()
-            return redirect('homepage')
+            return render(request, 'upload_success.html') # 👈 Replaced redirect with clear success screen
     else:
         form = ProductUploadForm()
     return render(request, 'upload.html', {'form': form})
